@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор на Vue.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        #app {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .number-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .number-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .operator {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .calc-btn {
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .operator-btn {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .operator-btn:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .equals-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            grid-column: span 4;
+        }
+        
+        .equals-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .result-section {
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+        
+        .result-label {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .history {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .history h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-operation {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .history-result {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .clear-history {
+            width: 100%;
+            padding: 12px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-history:hover {
+            background-color: #c0392b;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .explanation h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .code {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            #app {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .operator {
+                transform: rotate(90deg);
+            }
+            
+            .buttons-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .equals-btn {
+                grid-column: span 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Калькулятор</h1>
+        <p class="subtitle">Простое приложение для выполнения математических операций</p>
+        
+        <div class="calculator">
+            <div class="input-group">
+                <input 
+                    type="number" 
+                    class="number-input" 
+                    v-model.number="num1" 
+                    placeholder="Первое число"
+                >
+                <div class="operator">{{ currentOperator || '?' }}</div>
+                <input 
+                    type="number" 
+                    class="number-input" 
+                    v-model.number="num2" 
+                    placeholder="Второе число"
+                >
+            </div>
+            
+            <div class="buttons-grid">
+                <button class="calc-btn operator-btn" @click="calculate('+')">+</button>
+                <button class="calc-btn operator-btn" @click="calculate('-')">-</button>
+                <button class="calc-btn operator-btn" @click="calculate('*')">×</button>
+                <button class="calc-btn operator-btn" @click="calculate('/')">÷</button>
+                
+                <button class="calc-btn equals-btn" @click="performCalculation">
+                    =
+                </button>
+            </div>
+            
+            <div class="result-section">
+                <div class="result-label">Результат:</div>
+                <div class="result-value">{{ result }}</div>
+            </div>
+        </div>
+        
+        <div class="history" v-if="history.length > 0">
+            <h3>История вычислений</h3>
+            <div class="history-list">
+                <div 
+                    class="history-item" 
+                    v-for="(item, index) in history" 
+                    :key="index"
+                >
+                    <span class="history-operation">{{ item.operation }}</span>
+                    <span class="history-result">{{ item.result }}</span>
+                </div>
+            </div>
+            <button class="clear-history" @click="clearHistory">
+                Очистить историю
+            </button>
+        </div>
+        
+        <div class="explanation">
+            <h3>Как это работает</h3>
+            <p>Это приложение демонстрирует:</p>
+            <ul>
+                <li>Двустороннее связывание данных с помощью <strong>v-model</strong></li>
+                <li>Обработку событий с помощью <strong>@click</strong></li>
+                <li>Выполнение математических операций</li>
+                <li>Работу с массивами для хранения истории</li>
+                <li>Условный рендеринг с помощью <strong>v-if</strong></li>
+            </ul>
+            
+            <p>Основные методы:</p>
+            <div class="code">
+                methods: {<br>
+                &nbsp;&nbsp;calculate(operator) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;this.currentOperator = operator;<br>
+                &nbsp;&nbsp;},<br>
+                &nbsp;&nbsp;performCalculation() {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;if (this.currentOperator && this.num1 !== null && this.num2 !== null) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;let calculationResult;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch (this.currentOperator) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case '+': calculationResult = this.num1 + this.num2; break;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case '-': calculationResult = this.num1 - this.num2; break;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case '*': calculationResult = this.num1 * this.num2; break;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case '/': calculationResult = this.num2 !== 0 ? this.num1 / this.num2 : 'Ошибка'; break;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.result = calculationResult;<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                &nbsp;&nbsp;}<br>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем Vue.js через CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <script>
+        // Создаем Vue приложение
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    num1: null,
+                    num2: null,
+                    result: '0',
+                    currentOperator: null,
+                    history: []
+                }
+            },
+            methods: {
+                calculate(operator) {
+                    this.currentOperator = operator;
+                },
+                
+                performCalculation() {
+                    if (this.currentOperator && this.num1 !== null && this.num2 !== null) {
+                        let calculationResult;
+                        let operationString = `${this.num1} ${this.currentOperator} ${this.num2}`;
+                        
+                        switch (this.currentOperator) {
+                            case '+':
+                                calculationResult = this.num1 + this.num2;
+                                break;
+                            case '-':
+                                calculationResult = this.num1 - this.num2;
+                                break;
+                            case '*':
+                                calculationResult = this.num1 * this.num2;
+                                break;
+                            case '/':
+                                if (this.num2 !== 0) {
+                                    calculationResult = this.num1 / this.num2;
+                                    // Округляем до 2 знаков после запятой для деления
+                                    calculationResult = Math.round(calculationResult * 100) / 100;
+                                } else {
+                                    calculationResult = 'Ошибка: деление на 0';
+                                }
+                                break;
+                            default:
+                                calculationResult = 'Неизвестная операция';
+                        }
+                        
+                        this.result = calculationResult;
+                        
+                        // Добавляем в историю
+                        if (typeof calculationResult === 'number' || calculationResult.toString().includes('Ошибка')) {
+                            this.history.unshift({
+                                operation: operationString,
+                                result: calculationResult
+                            });
+                            
+                            // Ограничиваем историю последними 10 операциями
+                            if (this.history.length > 10) {
+                                this.history.pop();
+                            }
+                        }
+                    } else {
+                        this.result = 'Введите числа и выберите операцию';
+                    }
+                },
+                
+                clearHistory() {
+                    this.history = [];
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список дел на Vue.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        #app {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .input-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .todo-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .todo-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .add-btn {
+            padding: 15px 25px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-btn:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state img {
+            width: 120px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .todo-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .todo-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .todo-text {
+            flex: 1;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .explanation {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .explanation h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .code {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 600px) {
+            #app {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .add-btn {
+                justify-content: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Мой список дел</h1>
+        <p class="subtitle">Простое приложение для управления задачами</p>
+        
+        <div class="input-section">
+            <input 
+                type="text" 
+                class="todo-input" 
+                v-model="newTodo" 
+                placeholder="Введите новую задачу..."
+                @keyup.enter="addTodo"
+            >
+            <button class="add-btn" @click="addTodo">
+                <span>+</span> Добавить
+            </button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ todos.length }}</div>
+                <div class="stat-label">Всего задач</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ completedTodos }}</div>
+                <div class="stat-label">Выполнено</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ pendingTodos }}</div>
+                <div class="stat-label">Осталось</div>
+            </div>
+        </div>
+        
+        <div v-if="todos.length === 0" class="empty-state">
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 5H7C5.89543 5 5 5.89543 5 7V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V7C19 5.89543 18.1046 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 12L15 15M12 12L9 15M12 12V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3>Список дел пуст</h3>
+            <p>Добавьте свою первую задачу!</p>
+        </div>
+        
+        <ul class="todo-list" v-else>
+            <li 
+                class="todo-item" 
+                v-for="(todo, index) in todos" 
+                :key="index"
+            >
+                <span class="todo-text">{{ todo }}</span>
+                <button class="delete-btn" @click="removeTodo(index)">
+                    <span>×</span> Удалить
+                </button>
+            </li>
+        </ul>
+        
+        <div class="explanation">
+            <h3>Как это работает</h3>
+            <p>Это приложение демонстрирует использование ключевых директив Vue.js:</p>
+            
+            <p><strong>v-model</strong> - двустороннее связывание данных:</p>
+            <div class="code">
+                &lt;input v-model="newTodo" placeholder="Введите задачу..."&gt;
+            </div>
+            
+            <p><strong>v-for</strong> - отображение списков:</p>
+            <div class="code">
+                &lt;li v-for="(todo, index) in todos" :key="index"&gt;<br>
+                &nbsp;&nbsp;{{ "{{ todo }}" }}<br>
+                &lt;/li&gt;
+            </div>
+            
+            <p><strong>v-if / v-else</strong> - условный рендеринг:</p>
+            <div class="code">
+                &lt;div v-if="todos.length === 0"&gt;Список пуст&lt;/div&gt;<br>
+                &lt;ul v-else&gt;...&lt;/ul&gt;
+            </div>
+            
+            <p><strong>v-on или @</strong> - обработка событий:</p>
+            <div class="code">
+                &lt;button @click="addTodo"&gt;Добавить&lt;/button&gt;<br>
+                &lt;button @click="removeTodo(index)"&gt;Удалить&lt;/button&gt;
+            </div>
+            
+            <p>Методы для работы с задачами:</p>
+            <div class="code">
+                methods: {<br>
+                &nbsp;&nbsp;addTodo() {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;if (this.newTodo.trim()) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.todos.push(this.newTodo);<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.newTodo = '';<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                &nbsp;&nbsp;},<br>
+                &nbsp;&nbsp;removeTodo(index) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;this.todos.splice(index, 1);<br>
+                &nbsp;&nbsp;}<br>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем Vue.js через CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <script>
+        // Создаем Vue приложение
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    newTodo: '',
+                    todos: [
+                        'Изучить основы Vue.js',
+                        'Создать простое приложение',
+                        'Разобраться с директивами v-for и v-model'
+                    ]
+                }
+            },
+            computed: {
+                completedTodos() {
+                    // В реальном приложении здесь была бы логика для выполненных задач
+                    return Math.floor(this.todos.length / 3);
+                },
+                pendingTodos() {
+                    return this.todos.length - this.completedTodos;
+                }
+            },
+            methods: {
+                addTodo() {
+                    if (this.newTodo.trim()) {
+                        this.todos.push(this.newTodo);
+                        this.newTodo = '';
+                    }
+                },
+                removeTodo(index) {
+                    this.todos.splice(index, 1);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

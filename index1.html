@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простое Vue.js приложение</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #app {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .message-box {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: left;
+        }
+        .message-box h3 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .explanation {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            color: #555;
+        }
+        .explanation h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .code {
+            background-color: #f1f1f1;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Моё первое Vue.js приложение</h1>
+        
+        <div class="message-box">
+            <h3>Простое приветствие:</h3>
+            <p>{{ message }}</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="name-input">Введите ваше имя:</label>
+            <input 
+                id="name-input" 
+                type="text" 
+                v-model="name" 
+                placeholder="Введите ваше имя"
+            >
+        </div>
+        
+        <div class="message-box">
+            <h3>Персонализированное приветствие:</h3>
+            <p>Привет, {{ name }}!</p>
+        </div>
+        
+        <div class="explanation">
+            <h3>Как это работает:</h3>
+            <p>Это простое Vue.js приложение демонстрирует:</p>
+            <ul>
+                <li>Подключение Vue.js через CDN</li>
+                <li>Создание Vue приложения с помощью <span class="code">createApp</span></li>
+                <li>Использование Mustache-синтаксиса для отображения данных: <span class="code">{{ message }}</span></li>
+                <li>Двустороннее связывание данных с помощью <span class="code">v-model</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Подключаем Vue.js через CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <script>
+        // Создаем Vue приложение
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    message: "Привет, Vue!",
+                    name: "Алексей"
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
